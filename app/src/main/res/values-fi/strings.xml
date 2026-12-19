@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_description">Napauta esteettömyyspainiketta vaihtaaksesi himmennetyn näytön ja normaalin kirkkauden välillä. Säädä himmennyksen määrä Dimmer-sovelluksessa. Dimmer ei lue näytön sisältöä.</string>
-    <string name="open_settings">Avaa esteettömyysasetukset</string>
     <string name="setup_heading">Käyttöönotto</string>
-    <string name="setup_step1">Napauta alla olevaa painiketta, valitse Dimmer ja laita se päälle.</string>
-    <string name="setup_step2">Laita samalla sivulla päälle Dimmer -pikanäppäin ja valitse Esteettömyyspainike.</string>
-    <string name="setup_usage">Napauta esteettömyyspainiketta vaihtaaksesi himmennetyn ja normaalin näkymän välillä. Säädä himmennyksen määrä alla.</string>
-    <string name="restricted_settings">Jos Dimmer näkyy harmaana tai näet ilmoituksen \"Rajoitettu asetus\" (Android 13 ja uudemmat): avaa Asetukset > Sovellukset > Dimmer, napauta oikean yläkulman kolmen pisteen valikkoa ja valitse Salli rajoitetut asetukset. Laita sitten Dimmer päälle uudelleen. Vaihtoehto näkyy valikossa vasta, kun olet kerran yrittänyt laittaa Dimmerin päälle.</string>
+    <string name="setup_step1">Napauta alla olevaa painiketta, valitse Dimmer ja salli se.</string>
+    <string name="allow_overlay">Salli näkyminen muiden sovellusten päällä</string>
+    <string name="setup_step2">Pyyhkäise näytön yläreunasta kahdesti alas, napauta kynäkuvaketta ja vedä Dimmer-ruutu paneeliin.</string>
+    <string name="setup_step2_button">Napauta alla olevaa painiketta lisätäksesi Dimmer-ruudun pika-asetuksiin (paneeli, joka avautuu pyyhkäisemällä näytön yläreunasta alas).</string>
+    <string name="add_tile">Lisää ruutu</string>
+    <string name="tile_added">✓ Ruutu lisätty</string>
+    <string name="overlay_allowed">✓ Näkyminen muiden sovellusten päällä sallittu</string>
+    <string name="setup_usage">Napauta ruutua vaihtaaksesi himmennetyn ja normaalin näkymän välillä. Säädä himmennyksen määrä alla.</string>
+    <string name="limitations">Tila- ja navigointipalkki pysyvät kirkkaina, eikä lukitusnäyttöä himmennetä (esimerkiksi lukitusnäytöltä avattua kameraa). Jotkin sovellukset, kuten pankkisovellukset, piilottavat himmennyksen, kun ne ovat auki.</string>
+    <string name="restricted_settings">Jos kytkin näkyy harmaana tai näet ilmoituksen \"Rajoitettu asetus\" (uudemmat Android-versiot): avaa Asetukset > Sovellukset > Dimmer, napauta oikean yläkulman kolmen pisteen valikkoa ja valitse Salli rajoitetut asetukset. Salli sitten näkyminen muiden sovellusten päällä uudelleen. Vaihtoehto näkyy valikossa vasta, kun olet kerran yrittänyt sallia sen.</string>
     <string name="dim_heading">Himmennys</string>
     <string name="dim_value">%1$d %%</string>
     <string name="version">Versio %1$s</string>

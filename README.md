@@ -1,34 +1,36 @@
 # Dimmer
 
-A minimal Android app that dims the whole screen by 80% (adjustable) and back with one tap. Useful when sensitive content is briefly on screen in public or when you don't want to disturb others in a low light environment. You can toggle it with the **accessibility button**.
+A minimal Android app that dims the screen by 80% (adjustable) and back with one tap. Useful when sensitive content is briefly on screen in public or when you don't want to disturb others in a low light environment. You switch it with a **Quick Settings tile** (the buttons in the swipe-down panel).
 
-[Download](https://github.com/github-0/android-dimmer/releases/latest/download/app-release.apk) the APK from the releases page, or build it yourself.
+Download the APK from the releases page, or build it yourself.
 
-<table>
-<thead>
-<tr>
-<th width="34.5%" align="left">Dimmer enabled, accessibility button in the navigation bar</th>
-<th width="34.5%" align="left">After tapping the accessibility button</th>
-<th width="31%" align="left">The app's setup screen</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><img src="docs/screenshots/accessibility-settings.png" width="250" alt="Accessibility settings with the Dimmer entry and the accessibility button highlighted"></td>
-<td><img src="docs/screenshots/dimmed.png" width="250" alt="The same screen dimmed by 80%, including the navigation bar"></td>
-<td><img src="docs/screenshots/setup-screen.png" width="224" alt="Dimmer's setup screen with setup steps, a button to open accessibility settings, a note on restricted settings, the dimming slider, the version and the language toggle"></td>
-</tr>
-</tbody>
-</table>
+<img src="docs/screenshots/setup-screen.png" width="273" alt="Dimmer's setup screen in dark mode with both setup steps marked as done (display over other apps allowed, tile added), notes on limitations and restricted settings, the dimming slider, the version and the language toggle">
+
+## Setup
+
+1. Open Dimmer, tap **Allow display over other apps**, choose Dimmer and allow it.
+2. Add the **Dimmer** tile to Quick Settings. On Android 13 and newer, tap **Add tile** in the app and confirm. On older versions, swipe down twice from the top of the screen, tap the pencil icon and drag the tile into the panel.
+
+When a step is done, its button turns pale with a check mark. The permission button stays tappable, to reach the setting again.
+
+Tap the tile to switch between dimmed and normal. Set the amount of dimming in the app; changes apply straight away, also while dimmed.
+
+## Limitations
+
+- **The status bar and navigation bar stay bright.** Android draws other apps' overlays below them.
+- **The lock screen isn't dimmed**, including the camera opened from the lock screen (double-press of the power button). Android doesn't show other apps' overlays there. Once the phone is unlocked, the dimming shows again.
+- **Some apps hide the dimming while they're open.** Since Android 12 an app can hide other apps' overlays over its own windows (`Window.setHideOverlayWindows`). A banking app tested in 12/2026 ran normally but wasn't dimmed, most likely for this reason.
+- **At most 80% on Android 12 and newer.** Android only passes touches through another app's overlay when its opacity is at most 80% (`InputManager.getMaximumObscuringOpacityForTouch`), so Dimmer caps the dimming there. Higher slider values have an effect only on Android 11.
 
 ## Source files
 
 | File | Role |
 |---|---|
-| `app/src/main/java/com/example/dimmer/DimService.kt` | Accessibility service. Receives accessibility button taps and adds/removes the overlay window (`TYPE_ACCESSIBILITY_OVERLAY`). |
-| `app/src/main/java/com/example/dimmer/MainActivity.kt` | Setup screen with instructions and a shortcut to accessibility settings. |
-| `app/src/main/res/xml/dim_service.xml` | Accessibility service config: what the service asks the system for. |
-| `app/src/main/AndroidManifest.xml` | Commented to explain what the app needs vs. what the system warnings say. |
+| `app/src/main/java/com/example/dimmer/DimTileService.kt` | Quick Settings tile. Switches the dimming; opens the setup screen if "Display over other apps" isn't allowed yet. Records whether it's in the panel, which Android only reveals in reply to an add request. |
+| `app/src/main/java/com/example/dimmer/AppOverlay.kt` | The dim layer: a black window (`TYPE_APPLICATION_OVERLAY`) that lets touches pass through. |
+| `app/src/main/java/com/example/dimmer/MainActivity.kt` | Setup screen with instructions, a shortcut to the permission setting, the **Add tile** button (Android 13+), done marks for both steps and the dimming slider. |
+| `app/src/main/java/com/example/dimmer/Prefs.kt` | Stored settings: dim amount, whether the tile is added, and setup screen language. |
+| `app/src/main/AndroidManifest.xml` | Commented to explain what the app needs. |
 
 There are no library dependencies. `minSdk` is 30 (Android 11).
 
@@ -44,69 +46,37 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Permissions
 
-Notes from looking into the permissions (10/2026), so the topic doesn't need re-researching.
+Notes from looking into the permissions (10/2026 and 12/2026), so the topic doesn't need re-researching.
 
 ### What the app actually requests
 
-- **No Android permissions.** The manifest has no `<uses-permission>` entries. `adb shell dumpsys package com.example.dimmer` shows no install-time or runtime permissions.
-- `BIND_ACCESSIBILITY_SERVICE` in the manifest is **not** a permission the app holds. It means only the system can bind to the service.
-- The only thing the user grants is **turning on the accessibility service**.
+- **One permission: "Display over other apps"** (`SYSTEM_ALERT_WINDOW`). It's off until the user allows it in Settings. Dimmer uses it only to draw the black dim layer, which lets touches pass through.
+- `BIND_QUICK_SETTINGS_TILE` in the manifest is **not** a permission the app holds. It means only the system can bind to the tile service.
+- No internet, storage, accessibility or other permissions.
 
-What the service config (`dim_service.xml`) asks for:
+### Restricted settings
 
-| Capability | Requested | Meaning |
-|---|---|---|
-| `flagRequestAccessibilityButton` | Yes | Receive accessibility button taps. |
-| `canRetrieveWindowContent` | No | Can't read what's on screen. |
-| `accessibilityEventTypes` | No (defaults to 0, checked in SDK source) | Receives no events: doesn't see taps, typing or app switches. |
-| `canPerformGestures` | No | Can't tap or swipe on the user's behalf. |
-| `isAccessibilityTool` | No | See below. |
+On newer Android versions, "Display over other apps" can be blocked for apps installed outside an app store, e.g. from a downloaded APK: the switch is greyed out or shows "Restricted setting". This happened on the Android 17 test phone. Android 11 has no such rule.
 
-Any accessibility service may add an accessibility overlay window without extra config. That window type is trusted, so touches pass through at any opacity.
+Fix: **Settings > Apps > Dimmer > App info > three-dot menu > Allow restricted settings**, confirm, then allow display over other apps. The menu option only appears after trying to allow it once.
 
-### The "Allow Dimmer to have full control of your device?" dialog
+### Why not an accessibility service
 
-When enabling the app as accessibility service, the dialog lists "View and control screen" and "View and perform actions". **Dimmer can't change or narrow this text.** In the Android 11 Settings source (`AccessibilityServiceWarning.java`, `android11-release`), the dialog is a static layout: only the app name and icon vary, and it doesn't look at the service's capabilities. It describes the worst case for any accessibility service, not what Dimmer requests.
+Earlier versions drew the dim layer from an accessibility service, switched with the accessibility button or the tile. That layer is a trusted window: it covers the status bar, navigation bar and lock screen, and lets touches pass through at any opacity. It was dropped in 12/2026 because:
 
-<img src="docs/screenshots/full-control-dialog.png" width="300" alt="The &quot;Allow Dimmer to have full control of your device?&quot; dialog on Android 11, listing View and control screen and View and perform actions">
+- **Banking apps refuse to run** while an accessibility service is on. On the test phone, a banking app wouldn't run while the Dimmer service was on, even with its shortcut off.
+- **Play Protect blocks the install.** Google Play Protect's "enhanced fraud protection" blocks apps installed from a browser, messaging app or file manager if they ask for permissions often abused for fraud, accessibility services among them. On the Android 17 test phone, installing the downloaded APK was blocked ("App blocked to protect your device"). Installing with `adb` isn't affected. The overlay-only version installs normally.
+- **The "full control" dialog.** Turning on any accessibility service shows "Allow Dimmer to have full control of your device?", listing "View and control screen" and "View and perform actions". The text is the same for every service (Android 11 Settings source, `AccessibilityServiceWarning.java`), so it couldn't be narrowed to what Dimmer used.
+- **Android 17 Advanced Protection** reportedly allows only services that declare `isAccessibilityTool="true"`.
 
-
-### Restricted settings (Android 13+)
-
-On newer phones the service shows as greyed out ("Controlled by restricted settings") and tapping it says the permission is blocked. This applies to apps installed outside an app store, e.g. from a downloaded APK. Android 11 has no such rule.
-
-Fix: **Settings > Apps > Dimmer > App info > three-dot menu > Allow restricted settings**, confirm, then turn the service on. The menu option only appears after trying to enable the service once. Android 15+ may add an extra confirmation step.
-
-Installing with `adb install` is believed not to trigger the restriction, but this wasn't confirmed on Android 17.
-
-### Advanced Protection (Android 17)
-
-A separate, stricter mode. When it's on, reports say only services declaring `isAccessibilityTool="true"` may run, with no override. Dimmer doesn't currently declare it, so it would be blocked while Advanced Protection is on. The dialog seen on the Android 17 test phone was the ordinary restricted-settings one, not this.
-
-### Should Dimmer declare `isAccessibilityTool`?
-
-Currently not set. For a personally installed app there's no practical downside:
-
-- **Pro:** passes Android 17 Advanced Protection (per reports).
-- **Pro:** skips the reminder notification Android can post about 24 hours after a non-tool service is enabled (checked in AOSP `PolicyWarningUIController.java`).
-- **Neutral:** on paper it gains access to views apps mark as `accessibilityDataSensitive` (e.g. password fields). Dimmer requests no content, events or gestures, so nothing changes in practice.
-- **Neutral:** doesn't bypass restricted settings.
-- **Neutral:** the attribute exists from API 31; Android 11 ignores it.
-- **Con, only if published on Google Play:** Play accepts the flag only for apps whose primary purpose is helping people with disabilities, and requires a declaration form in Play Console. Low vision / light sensitivity is a plausible fit, but approval is Google's call.
-
-### Alternative considered: "Display over other apps"
-
-Using a `SYSTEM_ALERT_WINDOW` overlay instead of an accessibility service gives a much milder permission prompt. Rejected because:
-
-- **No accessibility button**: only accessibility services can use it. The toggle would be the tile or a self-drawn floating button.
-- **Status bar, navigation bar and keyboard stay bright**: `TYPE_APPLICATION_OVERLAY` sits below them (per the `WindowManager` docs).
-- **80% is the ceiling on Android 12+**: touches only pass through such an overlay at window alpha ≤ 0.8, so it could never go darker.
+A middle way was considered and not built: a tile that turns the accessibility service on only while dimmed. It needs `WRITE_SECURE_SETTINGS`, which can only be granted with `adb`, and the banking app still wouldn't run while dimmed.
 
 ### Sources
 
 - [Google Help: Allow restricted settings](https://support.google.com/android/answer/12623953?hl=en-NZ)
-- [Google Play Console Help: Use of the AccessibilityService API](https://support.google.com/googleplay/android-developer/answer/10964491?hl=en)
+- [Google: enhanced protection in Google Play Protect](https://blog.google/intl/en-my/company-news/technology/google-launches-enhanced-protection-in-google/)
+- [SecurityWeek: Google announces enhanced fraud protection for Android](https://www.securityweek.com/google-announces-enhanced-fraud-protection-for-android/)
 - [The Hacker News: Android 17 Advanced Protection locks accessibility services](https://thehackernews.com/2026/10/android-17-advanced-protection-locks.html)
 - [Android Police: Android 17's Advanced Protection mode](https://www.androidpolice.com/advanced-protection-mode-week-test/)
-- AOSP: `packages/apps/Settings/.../AccessibilityServiceWarning.java` (android11-release), `frameworks/base/services/accessibility/.../PolicyWarningUIController.java` (main)
-- Android SDK sources: `WindowManager.LayoutParams` (overlay layering, untrusted touch rules), `AccessibilityServiceInfo` (config defaults)
+- AOSP: `packages/apps/Settings/.../AccessibilityServiceWarning.java` (android11-release)
+- Android SDK sources: `WindowManager.LayoutParams` (overlay layering, untrusted touch rules), `Window.setHideOverlayWindows`, `InputManager.getMaximumObscuringOpacityForTouch`

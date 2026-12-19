@@ -10,8 +10,8 @@ android {
         applicationId = "com.example.dimmer"
         minSdk = 30
         targetSdk = 37
-        versionCode = 4
-        versionName = "2026.10.16"
+        versionCode = 5
+        versionName = "2026.12.19"
     }
 
     // Release key credentials come from ~/.gradle/gradle.properties.

@@ -60,10 +60,26 @@
                     android:text="@string/setup_step1" />
             </LinearLayout>
 
-            <LinearLayout
+            <Button
+                android:id="@+id/allow_overlay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:background="@drawable/bg_button"
+                android:fontFamily="sans-serif-medium"
+                android:minHeight="52dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp"
+                android:stateListAnimator="@null"
+                android:text="@string/allow_overlay"
+                android:textAllCaps="false"
+                android:textColor="@color/on_accent"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
                 android:orientation="horizontal">
 
                 <TextView
@@ -71,6 +87,7 @@
                     android:text="2" />
 
                 <TextView
+                    android:id="@+id/setup_step2"
                     style="@style/Body"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -78,6 +95,24 @@
                     android:layout_weight="1"
                     android:text="@string/setup_step2" />
             </LinearLayout>
+
+            <!-- Shown on Android 13+, which can ask the user to add the tile. -->
+            <Button
+                android:id="@+id/add_tile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_button"
+                android:fontFamily="sans-serif-medium"
+                android:minHeight="52dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp"
+                android:stateListAnimator="@null"
+                android:text="@string/add_tile"
+                android:textAllCaps="false"
+                android:textColor="@color/on_accent"
+                android:textSize="16sp"
+                android:visibility="gone" />
 
             <TextView
                 style="@style/Body"
@@ -87,20 +122,33 @@
                 android:text="@string/setup_usage"
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />
+        </LinearLayout>
 
-            <Button
-                android:id="@+id/open_settings"
-                android:layout_width="match_parent"
+        <!-- Limitations note -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_info_card"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginTop="1dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_info" />
+
+            <TextView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_button"
-                android:fontFamily="sans-serif-medium"
-                android:minHeight="52dp"
-                android:stateListAnimator="@null"
-                android:text="@string/open_settings"
-                android:textAllCaps="false"
-                android:textColor="@color/on_accent"
-                android:textSize="16sp" />
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:lineSpacingMultiplier="1.2"
+                android:text="@string/limitations"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <!-- Restricted setting note -->

@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Dimmer</string>
-    <string name="service_description">Tap the accessibility button to switch between a dimmed screen and normal brightness. Set the amount of dimming in the Dimmer app. Dimmer does not read screen content.</string>
-    <string name="open_settings">Open accessibility settings</string>
+    <string name="app_name" translatable="false">Dimmer</string>
     <string name="setup_heading">Setup</string>
-    <string name="setup_step1">Tap the button below, choose Dimmer and turn it on.</string>
-    <string name="setup_step2">On the same screen, turn on the Dimmer shortcut and choose Accessibility button.</string>
-    <string name="setup_usage">Tap the accessibility button to switch between dimmed and normal. Set the amount of dimming below.</string>
-    <string name="restricted_settings">If Dimmer is greyed out or shows \"Restricted setting\" (Android 13 and newer): open Settings > Apps > Dimmer, tap the three-dot menu at the top right and choose Allow restricted settings. Then turn Dimmer on again. The menu option only appears after you have tried to turn Dimmer on once.</string>
+    <string name="setup_step1">Tap the button below, choose Dimmer and allow it.</string>
+    <string name="allow_overlay">Allow display over other apps</string>
+    <string name="setup_step2">Swipe down twice from the top of the screen, tap the pencil icon and drag the Dimmer tile into the panel.</string>
+    <string name="setup_step2_button">Tap the button below to add the Dimmer tile to Quick Settings (the panel you get by swiping down from the top of the screen).</string>
+    <string name="add_tile">Add tile</string>
+    <string name="tile_added">✓ Tile added</string>
+    <string name="overlay_allowed">✓ Display over other apps allowed</string>
+    <string name="setup_usage">Tap the tile to switch between dimmed and normal. Set the amount of dimming below.</string>
+    <string name="limitations">The status bar and navigation bar stay bright, and the lock screen isn\'t dimmed (for example the camera opened from the lock screen). Some apps, such as banking apps, hide the dimming while they\'re open.</string>
+    <string name="restricted_settings">If the switch is greyed out or shows \"Restricted setting\" (newer Android versions): open Settings > Apps > Dimmer, tap the three-dot menu at the top right and choose Allow restricted settings. Then allow display over other apps again. The menu option only appears after you have tried to allow it once.</string>
     <string name="dim_heading">Dimming</string>
     <string name="dim_value">%1$d%%</string>
     <string name="version">Version %1$s</string>
